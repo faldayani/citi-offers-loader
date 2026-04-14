@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Citi Offers Auto-Enroll</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      width: 320px;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      background: #fff;
+      color: #1a1a2e;
+    }
+
+    /* Citi blue header */
+    .header {
+      background: #003b70;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 38px;
+      height: 38px;
+      background: #fff;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .header-text h1 {
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+      letter-spacing: -0.2px;
+    }
+
+    .header-text p {
+      font-size: 11px;
+      color: rgba(255,255,255,0.65);
+      margin-top: 2px;
+    }
+
+    .body { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+
+    /* Status pill */
+    .status-section {
+      background: #f5f7fb;
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .status-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #888;
+      margin-bottom: 6px;
+    }
+
+    .status-value {
+      font-size: 26px;
+      font-weight: 600;
+      color: #003b70;
+      line-height: 1;
+    }
+
+    .status-value.green { color: #16a34a; }
+    .status-value.gray  { color: #999; font-size: 18px; }
+    .status-value.amber { color: #d97706; }
+
+    .status-sub {
+      font-size: 12px;
+      color: #888;
+      margin-top: 4px;
+    }
+
+    /* Progress */
+    .progress-wrap { display: none; flex-direction: column; gap: 6px; }
+    .progress-wrap.show { display: flex; }
+
+    .progress-bar-bg {
+      height: 5px;
+      background: #e5e7eb;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #003b70, #0066cc);
+      border-radius: 3px;
+      transition: width 0.4s ease;
+      width: 0%;
+    }
+
+    .progress-label {
+      font-size: 11px;
+      color: #888;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Log */
+    .log {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 10px 12px;
+      min-height: 70px;
+      max-height: 110px;
+      overflow-y: auto;
+      font-size: 11px;
+      font-family: 'Courier New', monospace;
+      line-height: 1.8;
+    }
+
+    .log::-webkit-scrollbar { width: 4px; }
+    .log::-webkit-scrollbar-thumb { background: #ddd; border-radius: 2px; }
+
+    .log-line { display: flex; gap: 6px; }
+    .log-time { color: #bbb; flex-shrink: 0; }
+    .log-msg { color: #444; }
+    .log-msg.ok { color: #16a34a; }
+    .log-msg.warn { color: #d97706; }
+    .log-msg.info { color: #003b70; }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .2s;
+    }
+
+    .btn-primary {
+      background: #003b70;
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) { background: #004f95; }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary.running { background: #0066cc; }
+
+    /* Nav hint */
+    .nav-hint {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #92400e;
+      line-height: 1.6;
+    }
+
+    .nav-hint strong { color: #78350f; }
+
+    .step-list {
+      margin-top: 6px;
+      padding-left: 14px;
+      font-size: 12px;
+      color: #92400e;
+      line-height: 2;
+    }
+
+    /* Footer note */
+    .footer {
+      border-top: 1px solid #f0f0f0;
+      padding: 10px 18px;
+      font-size: 11px;
+      color: #aaa;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="logo">🏦</div>
+    <div class="header-text">
+      <h1>Citi Offers Auto-Enroll</h1>
+      <p>Enroll in all merchant offers at once</p>
+    </div>
+  </div>
+
+  <div class="body">
+
+    <!-- Status -->
+    <div class="status-section">
+      <div class="status-label">Status</div>
+      <div class="status-value gray" id="statusValue">Detecting…</div>
+      <div class="status-sub" id="statusSub">Checking current page</div>
+    </div>
+
+    <!-- Progress bar (hidden until running) -->
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-label">
+        <span id="progressLabel">Enrolling…</span>
+        <span id="progressCount">0 / 0</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <!-- Log -->
+    <div class="log" id="log">
+      <div class="log-line">
+        <span class="log-time" id="initTime"></span>
+        <span class="log-msg">Starting up…</span>
+      </div>
+    </div>
+
+    <!-- Nav hint (shown when not on offers page) -->
+    <div class="nav-hint" id="navHint" style="display:none">
+      <strong>Navigate to the Citi Merchant Offers page first:</strong>
+      <ol class="step-list">
+        <li>Log into <strong>online.citi.com</strong></li>
+        <li>Click <strong>Rewards &amp; Offers</strong> in the top menu</li>
+        <li>Select <strong>Offers For You</strong> or <strong>Merchant Offers</strong></li>
+        <li>Then click this extension icon again</li>
+      </ol>
+    </div>
+
+    <!-- CTA -->
+    <button class="btn btn-primary" id="enrollBtn" disabled>
+      ⚡ Enroll In All Offers
+    </button>
+
+  </div>
+
+  <div class="footer">Works on online.citi.com merchant offers page</div>
+
+  <script src="js/popup.js"></script>
+</body>
+</html>

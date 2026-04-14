@@ -1,0 +1,42 @@
+{
+  "manifest_version": 3,
+  "name": "Citi Offers Auto-Enroll",
+  "version": "1.0.0",
+  "description": "Automatically enroll in all available Citi Merchant Offers with one click.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "notifications"
+  ],
+  "host_permissions": [
+    "https://online.citi.com/*",
+    "https://www.citi.com/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "images/icon16.png",
+      "48": "images/icon48.png",
+      "128": "images/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "images/icon16.png",
+    "48": "images/icon48.png",
+    "128": "images/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://online.citi.com/*",
+        "https://www.citi.com/*"
+      ],
+      "js": ["js/content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "background": {
+    "service_worker": "js/background.js"
+  }
+}
